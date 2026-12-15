@@ -1,0 +1,5 @@
+*.csv
+*.exe
+*.out
+auditor
+relatorio_auditoria.txt
