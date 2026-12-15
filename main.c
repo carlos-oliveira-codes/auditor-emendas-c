@@ -48,7 +48,7 @@ int main(){
             case 7:
                 break;
             default:
-                printf("Insira um numero de 0 a 6 correspodente a uma das opcoes\n");
+                printf("Insira um numero de 0 a 7 correspodente a uma das opcoes\n");
                 break;
         }
        
