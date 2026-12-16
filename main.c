@@ -27,8 +27,6 @@ typedef struct {
     double totalPago;
 } Estado;
 
-/* ===================== PARTE DA PESSOA A ===================== */
-
 void limparTerminal(void) {
     #ifdef _WIN32
         system("cls");
@@ -102,7 +100,7 @@ int ConverterMoedaParaDouble(const char *texto,double *saida){
     char c = texto[i];
 
     if (c=='.'){
-      continue; // ignorar
+      continue;
     }
     if (c==','){
       c='.';
