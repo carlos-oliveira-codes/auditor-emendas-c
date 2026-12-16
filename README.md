@@ -15,10 +15,9 @@ Projeto desenvolvido como trabalho prático para a disciplina de **Introdução 
 O arquivo público `EmendasParlamentares.csv` reúne mais de **95 mil registros** e 29 colunas, dificultando a leitura direta por cidadãos comuns. O **Analisador de Emendas por Estado** lê o arquivo linha a linha em memória constante (acumulando os dados em um vetor fixo de `struct Estado`) e cruza o **Valor Empenhado** (recurso reservado/prometido no orçamento) com o **Valor Pago** (recurso efetivamente entregue), calculando:
 
 - Total de emendas válidas processadas e registros descartados;
-- Volume total empenhado, total pago e **valor médio por emenda**;
+- Volume total empenhado, total pago, **Restos a Pagar** e **valor médio por emenda**;
 - **Taxa de execução orçamentária (%)** no panorama nacional e por Estado (UF);
-- Destaques comparativos (maior e menor destino de recursos, mais emendas e melhor taxa de pagamento);
-- Exportação automática do relatório consolidado em arquivo texto (`.txt`).
+- Destaques comparativos entre os 27 estados reais (maior e menor destino de recursos, mais emendas e melhor taxa de execução), filtrando agrupamentos genéricos como `Múltiplo` e `Sem informação`.
 
 ---
 
@@ -26,10 +25,9 @@ O arquivo público `EmendasParlamentares.csv` reúne mais de **95 mil registros*
 
 | Opção | Descrição |
 | :---: | :--- |
-| **1** | **Resumo Geral do Brasil:** exibe totais de emendas válidas/descartadas, quantidade de UFs identificadas, soma empenhada, soma paga, valor médio por emenda e índice global de execução (%). |
-| **2** | **Tabela Completa por Estado:** lista todas as UFs em tabela alinhada com quantidade de emendas, total empenhado, total pago, média por emenda e taxa de execução (%). |
-| **3** | **Destaques (Maior e Menor):** identifica automaticamente o estado com maior valor empenhado, menor valor empenhado, maior número de emendas e maior taxa de pagamento (%). |
-| **4** | **Salvar Relatório em Arquivo (`.txt`):** gera o arquivo `relatorio_estados.txt` contendo o resumo geral, os destaques e a tabela completa formatada. |
+| **1** | **Resumo Geral do Brasil:** exibe totais de emendas válidas/descartadas, quantidade de UFs registradas, soma empenhada, soma paga, Restos a Pagar, valor médio por emenda e índice global de execução (%). |
+| **2** | **Tabela Completa por Estado:** lista todas as UFs e categorias do CSV em tabela alinhada com quantidade de emendas, total empenhado, total pago, média por emenda e taxa de execução (%). |
+| **3** | **Destaques (Maior e Menor):** identifica automaticamente entre os estados reais o maior valor empenhado, o menor valor empenhado, a maior quantidade de emendas e a maior taxa de execução (%). |
 | **0** | **Sair:** encerra a execução do programa de forma limpa. |
 
 ---
