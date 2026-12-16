@@ -27,6 +27,26 @@ typedef struct {
     double totalPago;
 } Estado;
 
+/* ===================== PARTE DA PESSOA A ===================== */
+
+void limparTerminal(void) {
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
+
+void limparBuffer(void) {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) { }
+}
+
+void pausar(void) {
+    printf("\nPressione ENTER...");
+    getchar();
+}
+
 void LimparQuebraLinha(char *linha){
     size_t len = strlen(linha);
 
@@ -186,6 +206,77 @@ void ExtrairDados(char *linha,
         );
 }
 
+double calculaTaxaExecucao(double pago, double empenhado)
+{
+    if (empenhado <= 0)
+    {
+        printf("\nValor empenhado invalido!\n");
+        return 0;
+    }
+    return (pago / empenhado) * 100;
+}
+
+int resumoGeral(int totalValidas, int totalDescartadas, const Estado estados[], int qtdEstados)
+{
+    limparTerminal();
+    printf("\n\n__________________________________________________________\n");
+    printf("                   RESUMO GERAL BRASIL");
+    printf("\n__________________________________________________________\n");
+
+    if (totalValidas <= 0)
+    {
+        printf("\nNao existem emendas validas registradas!\n");
+        return 0;
+    }
+    else
+    {
+        printf("Emendas validas = %d", totalValidas);
+        printf("\nEmendas invalidas = %d", totalDescartadas);
+    }
+
+    double somaEmpenhados = 0;
+    double somaPagos = 0;
+    for (int i = 0; i < qtdEstados; i++)
+    {
+        somaEmpenhados += estados[i].totalEmpenhado;
+        somaPagos += estados[i].totalPago;
+    }
+
+    double mediaEmpenhados = somaEmpenhados / totalValidas;
+    double mediaPagos = somaPagos / totalValidas;
+    double taxaExecucao = calculaTaxaExecucao(somaPagos, somaEmpenhados);
+    double RestosaPagar = somaEmpenhados - somaPagos;
+
+    printf("\nQuantidade de estados registrados: %d", qtdEstados);
+    printf("\n\nSoma total de valores empenhados: R$%.2f", somaEmpenhados);
+    printf("\nSoma total de valores pagos: R$%.2f", somaPagos);
+    if (RestosaPagar >= 0)
+    {
+        printf("\nRestos a Pagar total: R$%.2f", RestosaPagar);
+    }
+    else
+    {
+        printf("\nNao houve restos a pagar na totalidade do Brasil!");
+    }
+    printf("\n\nMedia de valores Empenhados: R$%.2f", mediaEmpenhados);
+    printf("\nMedia de valores pagos: R$%.2f", mediaPagos);
+
+    printf("\n\nTaxa de Execucao orcamentaria global: %.2f%%", taxaExecucao);
+    printf("\n__________________________________________________________\n");
+    return 1;
+}
+
+void tabelaPorEstado(const Estado estados[], int qtdEstados){
+    limparTerminal();
+    printf("\n|%-20.20s| Emendas |  Total Empenhado  |     Total Pago    | Valor medio p/ Emenda | Taxa de Execucao |", "UF");
+
+    for (int i = 0; i < qtdEstados; i++){
+        double mediaPorEmenda = (estados[i].totalEmpenhado)/(estados[i].qtdEmendas);
+        printf("\n|%-20.20s|  %05d  |   %14.2f  |   %14.2f  |      %12.2f     |      %3.2f%%      |", estados[i].nome, estados[i].qtdEmendas, estados[i].totalEmpenhado, estados[i].totalPago, mediaPorEmenda, calculaTaxaExecucao(estados[i].totalPago, estados[i].totalEmpenhado));
+    }
+
+}
+
 int main(void) {
     static Estado estados[MAX_ESTADOS];
     int qtdEstados = 0;
@@ -207,10 +298,9 @@ int main(void) {
     }
 
     while (fgets(linha, MAX_LINHA, fp) != NULL) {
-        ProcessarLinha(
+        ExtrairDados(
             linha,
             estados,
-            MAX_ESTADOS,
             &qtdEstados,
             &totalValidas,
             &totalDescartadas
@@ -219,14 +309,57 @@ int main(void) {
 
     fclose(fp);
 
+    //Inclui a ASCII extendida
     configurar_acentos();
 
-    for (int i = 0; i < qtdEstados; i++) {
-        printf("%-22s | Qtd: %6d | Emp: R$ %14.2f | Pago: R$ %14.2f\n",
-               estados[i].nome, estados[i].qtdEmendas,
-               estados[i].totalEmpenhado, estados[i].totalPago);
-    }
+    /* === MENU === */
+    int opcao;
+
+    do
+    {
+        limparTerminal();
+        printf("\n___________________________________________________");
+        printf("\n          ANALISADOR DE EMENDAS (POR UF)");
+        printf("\n___________________________________________________");
+        printf("\n\n(1) Resumo Geral Brasil");
+        printf("\n(2) Tabela Completa por estado");
+        printf("\n(3) Destaques (Maior e Menor destinos de recursos)");
+        printf("\n(4) Salvar Relatorio em .txt");
+        printf("\n(0) Sair");
+        printf("\n___________________________________________________");
+        printf("\nDigite (apenas numeros): ");
+
+        // Scanf com protecao
+        if (scanf("%d", &opcao) != 1)
+        {
+            opcao = -1;
+        }
+        limparBuffer();
+
+        switch (opcao)
+        {
+        case 1:
+            resumoGeral(totalValidas, totalDescartadas, estados, qtdEstados);
+            pausar();
+            break;
+        case 2:
+            tabelaPorEstado(estados, qtdEstados);
+            pausar();
+            break;
+        case 3:
+            break;
+        case 4:
+            break;
+        case 0:
+            printf("Saindo...\n");
+            break;
+        default:
+            printf("OPCAO INVALIDA\n");
+            pausar();
+            break;
+        }
+
+    } while (opcao != 0);
 
     return 0;
 }
-    
