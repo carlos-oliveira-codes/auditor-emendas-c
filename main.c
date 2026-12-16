@@ -2,6 +2,21 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+    #include <windows.h>
+#else
+    #include <locale.h>
+#endif
+
+void configurar_acentos(void) {
+    #ifdef _WIN32
+        SetConsoleOutputCP(1252);
+        SetConsoleCP(1252);
+    #else
+        setlocale(LC_CTYPE, "");
+#endif
+}
+
 #define MAX_LINHA 4096
 #define MAX_ESTADOS 40
 
@@ -134,6 +149,43 @@ void RegistrarEmenda(
 
 }
 
+void ExtrairDados(char *linha, 
+  Estado estados[], 
+  int *qtdEstados,
+  int *totalValidas,
+  int *totalDescartadas
+){
+    LimparQuebraLinha(linha);
+    if (linha[0] == '\0') return;
+
+        char uf[40];
+        char empTexto[64];
+        char pagoTexto[64];
+
+        int okUf = ExtrairColuna(linha, 11, uf, sizeof(uf));
+        int okEmp = ExtrairColuna(linha, 23, empTexto, sizeof(empTexto));
+        int okPago = ExtrairColuna(linha, 25, pagoTexto, sizeof(pagoTexto));
+
+        double empVal = 0.0;
+        double pagoVal = 0.0;
+
+        int convEmp = okEmp && ConverterMoedaParaDouble(empTexto, &empVal);
+        int convPago = okPago && ConverterMoedaParaDouble(pagoTexto, &pagoVal);
+
+        RegistrarEmenda(
+            estados,
+            qtdEstados,
+            totalValidas,
+            totalDescartadas,
+            okUf,
+            uf,
+            convEmp,
+            empVal,
+            convPago,
+            pagoVal
+        );
+}
+
 int main(void) {
     static Estado estados[MAX_ESTADOS];
     int qtdEstados = 0;
@@ -155,39 +207,20 @@ int main(void) {
     }
 
     while (fgets(linha, MAX_LINHA, fp) != NULL) {
-        LimparQuebraLinha(linha);
-        if (linha[0] == '\0') continue;
-
-        char uf[40];
-        char empTexto[64];
-        char pagoTexto[64];
-
-        int okUf = ExtrairColuna(linha, 11, uf, sizeof(uf));
-        int okEmp = ExtrairColuna(linha, 23, empTexto, sizeof(empTexto));
-        int okPago = ExtrairColuna(linha, 25, pagoTexto, sizeof(pagoTexto));
-
-        double empVal = 0.0;
-        double pagoVal = 0.0;
-
-        int convEmp = okEmp && ConverterMoedaParaDouble(empTexto, &empVal);
-        int convPago = okPago && ConverterMoedaParaDouble(pagoTexto, &pagoVal);
-
-        RegistrarEmenda(
+        ProcessarLinha(
+            linha,
             estados,
+            MAX_ESTADOS,
             &qtdEstados,
             &totalValidas,
-            &totalDescartadas,
-            okUf,
-            uf,
-            convEmp,
-            empVal,
-            convPago,
-            pagoVal
+            &totalDescartadas
         );
     }
 
     fclose(fp);
-    
+
+    configurar_acentos();
+
     for (int i = 0; i < qtdEstados; i++) {
         printf("%-22s | Qtd: %6d | Emp: R$ %14.2f | Pago: R$ %14.2f\n",
                estados[i].nome, estados[i].qtdEmendas,
